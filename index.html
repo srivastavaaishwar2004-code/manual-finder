@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manual Finder Â· Aishwar Srivastava</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f5;color:#102f43;font:16px/1.5 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:34px 22px}header,.row,.links{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #c7d6dc;padding-bottom:18px;font-weight:700}small,label{font-size:13px;font-weight:650}header small{color:#00665e}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1.5px;line-height:1.12;margin:35px 0 10px}p{margin:8px 0 20px}form{background:white;padding:24px;border:1px solid #cfdee1;border-radius:14px;box-shadow:0 6px 18px #163e5510}input,select,button{font:inherit;color:inherit;padding:12px;border:1px solid #aec3cc;border-radius:7px;background:white}select{padding:7px 12px}button{cursor:pointer}button:hover,a:hover{filter:brightness(.86);text-decoration:underline}input{flex:1;min-width:190px}#go{background:#00695f;color:white;border:none;font-weight:600;padding-inline:22px}.row{margin-bottom:15px}.links{justify-content:flex-start;gap:7px}.links button{font-size:13px;background:#edf5f4;border:none;padding:7px 10px;color:#005f57}article{margin:20px 0;padding:24px;border-radius:13px;background:#12364b;color:white}article small,article a{color:#96e6d5}h2{margin:8px 0;font-size:23px}article p{margin-bottom:10px}footer,details{font-size:14px;color:#45616d;margin-top:18px}summary{cursor:pointer;font-weight:bold}a{color:#00665e}footer{border-top:1px solid #c7d6dc;padding-top:15px}
+</style>
+<main>
+<header>Manual Finder <small>â— &nbsp; Offline search Â· No uploads</small></header>
+<h1>Find the right page.</h1>
+<p>Explore selected sections of Philips Ultrasound Workspace instructions for use.</p>
+<form id="search">
+<div class="row"><label for="rev">Manual revision</label><select id="rev"><option value="">Choose a revision</option><option selected>7.0</option><option>6.0</option></select></div>
+<label for="q">Which section are you looking for?</label>
+<div class="row"><input id="q" maxlength="220" value="Where are abbreviations defined?" required><button id="go">Find page</button></div>
+<div class="links" id="examples"></div></form>
+<article id="result" aria-live="polite"></article>
+<details><summary>How does this work?</summary><p>Choose a revision before searching. The demo matches topic words and synonyms against a small hierarchy of section headings, then builds a page reference from the matching record. An ambiguous request needs clarification. Try changing the revision or searching for â€œbattery warrantyâ€.</p>
+<p>Only eight section locations per edition are indexed. The demo uses templates, without an LLM or vector database. Opening the publisherâ€™s PDF requires internet access. Your question stays in this browser.</p></details>
+<footer>Independent portfolio demo by Aishwar Srivastava Â· No affiliation with Philips. For document navigation only. No patient data, clinical advice or equipment instructions.</footer>
+</main>
+<script id="engine">
+const root='https://www.documents.philips.com/assets/Instruction%20for%20Use/';
+const editions={
+ '6.0':['300013410321_C','Jan 2025','20250304/68ebe824df454234a41db29600d35415'],
+ '7.0':['300015490061_C','Aug 2025','20250711/2b423faa66f84ab4926eb3170078473d']
+};
+const tree=[
+ ['Appendix',[['Abbreviations and Definitions','abbreviations definitions',183,194]]],
+ ['Study list',[['Study Export','study export',36,44]]],
+ ['Reporting',[['Reporting Fundamentals','reporting fundamentals',64,72],['Reporting Controls','reporting controls',68,75],['Report (Dynamic Preview)','reporting dynamic preview',66,74]]],
+ ['Reporting customization',[['Reporting Customization Preferences','reporting customization preferences',150,157],['Reports & Font','reporting font',153,160]]],
+ ['Measurement customization',[['Measurement Customization Preferences','measurement customization preferences',171,178]]]
+];
+function locate(q,rev){
+ const fail=message=>({message});
+ if(!Object.hasOwn(editions,rev))return fail('Choose a manual revision first.');
+ if((q.match(/\b\d+(?:\.\d+)?\b/g)||[]).some(v=>v!==rev))return fail('Check the revision or remove numbers from your question.');
+ const aliases={abbreviation:'abbreviations',acronyms:'abbreviations',glossary:'definitions',defined:'definitions',definition:'definitions',reports:'reporting',report:'reporting',fonts:'font',settings:'preferences',measurements:'measurement',basics:'fundamentals',exporting:'export',studies:'study'};
+ const stop=new Set('where what which is are can i find the a an do does in to on of about manual page chapter section for and show me please ultrasound workspace version revision'.split(' '));
+ const words=[...new Set((q.toLowerCase().match(/[a-z]+/g)||[]).filter(w=>!stop.has(w)).map(w=>Object.hasOwn(aliases,w)?aliases[w]:w))];
+ const hits=[];
+ for(const [branch,leaves] of tree)for(const [title,terms,p6,p7] of leaves){
+   if(words.length&&words.every(w=>terms.split(' ').includes(w)))hits.push({branch,title,page:rev==='6.0'?p6:p7});
+ }
+ if(!hits.length)return fail('No match in the selected sections. Try a topic below the search box.');
+ if(hits.length>1)return fail('Please narrow your topic. Possible sections: '+hits.map(h=>h.title).join(', ')+'.');
+ const [id,date,file]=editions[rev],hit=hits[0];
+ return {...hit,id,date,rev,url:root+file+'.pdf?feed=ifu_docs_feed#page='+hit.page};
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+function render(){
+ const r=locate(el('q').value,el('rev').value),box=el('result');box.replaceChildren();
+ function add(tag,text){const n=document.createElement(tag);n.textContent=text;box.append(n);return n}
+ if(r.message){add('small','NO PAGE SELECTED');add('p',r.message);return}
+ add('small','ULTRASOUND WORKSPACE '+r.rev+'   /   '+r.branch.toUpperCase());
+ add('h2',r.title+' Â· PDF page '+r.page);
+ add('p','Instructions for Use Â· '+r.id+' Â· '+r.date);
+ const a=add('a','Open Philips PDF at page '+r.page+' â†—');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';
+}
+el('search').onsubmit=e=>{e.preventDefault();render()};el('rev').onchange=render;
+el('q').oninput=()=>el('result').textContent='Press Find page to update the result.';
+for(const s of ['Abbreviations','Report preview','Study export','Reporting controls','Preferences']){
+ const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{el('q').value=s;render()};el('examples').append(b)
+}
+render();
+</script></html>
