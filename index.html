@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Manual Finder Â· Aishwar Srivastava</title>
+<title>Manual Finder · Aishwar Srivastava</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff4f5;color:#102f43;font:16px/1.5 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:34px 22px}header,.row,.links{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #c7d6dc;padding-bottom:18px;font-weight:700}small,label{font-size:13px;font-weight:650}header small{color:#00665e}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-1.5px;line-height:1.12;margin:35px 0 10px}p{margin:8px 0 20px}form{background:white;padding:24px;border:1px solid #cfdee1;border-radius:14px;box-shadow:0 6px 18px #163e5510}input,select,button{font:inherit;color:inherit;padding:12px;border:1px solid #aec3cc;border-radius:7px;background:white}select{padding:7px 12px}button{cursor:pointer}button:hover,a:hover{filter:brightness(.86);text-decoration:underline}input{flex:1;min-width:190px}#go{background:#00695f;color:white;border:none;font-weight:600;padding-inline:22px}.row{margin-bottom:15px}.links{justify-content:flex-start;gap:7px}.links button{font-size:13px;background:#edf5f4;border:none;padding:7px 10px;color:#005f57}article{margin:20px 0;padding:24px;border-radius:13px;background:#12364b;color:white}article small,article a{color:#96e6d5}h2{margin:8px 0;font-size:23px}article p{margin-bottom:10px}footer,details{font-size:14px;color:#45616d;margin-top:18px}summary{cursor:pointer;font-weight:bold}a{color:#00665e}footer{border-top:1px solid #c7d6dc;padding-top:15px}
 </style>
 <main>
-<header>Manual Finder <small>â— &nbsp; Offline search Â· No uploads</small></header>
+<header>Manual Finder <small>● &nbsp; Offline search · No uploads</small></header>
 <h1>Find the right page.</h1>
 <p>Explore selected sections of Philips Ultrasound Workspace instructions for use.</p>
 <form id="search">
@@ -14,9 +14,9 @@
 <div class="row"><input id="q" maxlength="220" value="Where are abbreviations defined?" required><button id="go">Find page</button></div>
 <div class="links" id="examples"></div></form>
 <article id="result" aria-live="polite"></article>
-<details><summary>How does this work?</summary><p>Choose a revision before searching. The demo matches topic words and synonyms against a small hierarchy of section headings, then builds a page reference from the matching record. An ambiguous request needs clarification. Try changing the revision or searching for â€œbattery warrantyâ€.</p>
-<p>Only eight section locations per edition are indexed. The demo uses templates, without an LLM or vector database. Opening the publisherâ€™s PDF requires internet access. Your question stays in this browser.</p></details>
-<footer>Independent portfolio demo by Aishwar Srivastava Â· No affiliation with Philips. For document navigation only. No patient data, clinical advice or equipment instructions.</footer>
+<details><summary>How does this work?</summary><p>Choose a revision before searching. The demo matches topic words and synonyms against a small hierarchy of section headings, then builds a page reference from the matching record. An ambiguous request needs clarification. Try changing the revision or searching for “battery warranty”.</p>
+<p>Only eight section locations per edition are indexed. The demo uses templates, without an LLM or vector database. Opening the publisher’s PDF requires internet access. Your question stays in this browser.</p></details>
+<footer>Independent portfolio demo by Aishwar Srivastava · No affiliation with Philips. For document navigation only. No patient data, clinical advice or equipment instructions.</footer>
 </main>
 <script id="engine">
 const root='https://www.documents.philips.com/assets/Instruction%20for%20Use/';
@@ -55,9 +55,9 @@ function render(){
  function add(tag,text){const n=document.createElement(tag);n.textContent=text;box.append(n);return n}
  if(r.message){add('small','NO PAGE SELECTED');add('p',r.message);return}
  add('small','ULTRASOUND WORKSPACE '+r.rev+'   /   '+r.branch.toUpperCase());
- add('h2',r.title+' Â· PDF page '+r.page);
- add('p','Instructions for Use Â· '+r.id+' Â· '+r.date);
- const a=add('a','Open Philips PDF at page '+r.page+' â†—');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';
+ add('h2',r.title+' · PDF page '+r.page);
+ add('p','Instructions for Use · '+r.id+' · '+r.date);
+ const a=add('a','Open Philips PDF at page '+r.page+' ↗');a.href=r.url;a.target='_blank';a.rel='noopener noreferrer';
 }
 el('search').onsubmit=e=>{e.preventDefault();render()};el('rev').onchange=render;
 el('q').oninput=()=>el('result').textContent='Press Find page to update the result.';
